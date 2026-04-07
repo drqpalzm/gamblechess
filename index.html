@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GambleChess</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+    <div id="opponentDebugWarning" class="hidden">
+    ⚠️ OPPONENT IS IN DEBUG MODE ⚠️
+</div>
+    <!-- Main Menu -->
+    <div id="main-menu" class="screen active">
+        <div class="menu-container">
+            <h1>GambleChess</h1>
+            <div class="menu-buttons">
+                <button id="play-game">Play Game</button>
+                <button id="import-menu-btn" style="background: #2196F3; color: white;">Import Game</button>
+                <button id="settings">Settings</button>
+                <button id="gambling-warning-btn" style="background: #ff4444;">Gambling</button>
+                
+                <div style="margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #eee; padding: 10px; border-radius: 8px;">
+                    <input type="checkbox" id="mobile-mode-toggle" style="width: 20px; height: 20px; cursor: pointer;">
+                    <label for="mobile-mode-toggle" style="font-size: 16px; font-weight: bold; cursor: pointer; color: #333;">Enable Mobile Layout</label>
+                </div>
+            </div>
+
+            <!-- Dice Roller -->
+            <div class="dice-roller">
+                <h2>Dice Roller</h2>
+                <div class="dice-buttons">
+                    <button class="dice-btn" id="main-menu-roll-d6">Roll 2d6</button>
+                </div>
+            </div>
+        </div>
+       <div id="multiplayer-menu" style="margin-top: 20px; padding: 15px; background: #eee; border-radius: 8px;">
+    <h3>Online Multiplayer</h3>
+    <button id="host-btn" style="background: #4CAF50; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">Host Game (White)</button>
+    <div style="margin-top: 10px;">
+        <input type="text" id="join-id" placeholder="Paste Host ID here" style="padding: 10px; width: 60%;">
+        <button id="join-btn" style="background: #2196F3; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">Join Game (Black)</button>
+    </div>
+    <div id="connection-status" style="margin-top: 15px; font-weight: bold; color: #333;"></div>
+</div> 
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+        <div class="settings-container">
+            <h1>Settings</h1>
+            <div class="settings-options">
+                <div class="setting-item">
+                    <label for="custom-images">Use Custom Images:</label>
+                    <input type="checkbox" id="custom-images">
+                </div>
+                <div class="setting-item">
+                    <label for="auto-flip">Auto Flip Board:</label>
+                    <input type="checkbox" id="auto-flip">
+                </div>
+                <div class="setting-item">
+                    <label for="annihilation-mode">Annihilation Mode (lose all pieces to lose):</label>
+                    <input type="checkbox" id="annihilation-mode">
+                </div>
+                <div class="setting-item">
+                    <label for="debug-mode">Debug Mode:</label>
+                    <input type="checkbox" id="debug-mode">
+                </div>
+            </div>
+            <div class="settings-buttons">
+                <button id="save-settings">Save</button>
+                <button id="back-to-menu">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-container">
+            <div class="game-header">
+                <button id="back-to-menu-from-game">← Menu</button>
+                <h1>GambleChess</h1>
+            </div>
+            <div class="game-info">
+                <div class="turn-indicator">White's turn</div>
+                <div id="opening-display" class="opening-display"></div>
+                <div class="game-status"></div>
+            </div>
+                        <div class="game-layout">
+                <div class="piece-bar">
+                    <div class="piece-bar-title">Piece Bar</div>
+                    <div class="piece-slots" id="piece-slots">
+                    </div>
+                </div>
+                
+                <div class="center-column" style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <div class="board-container">
+                        <div class="board"></div>
+                    </div>
+
+                    <div class="controls" style="width: 100%;">
+                        <div style="display: flex; justify-content: center; gap: 15px; width: 100%; flex-wrap: wrap;">
+                            <div class="game-buttons" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                                <button id="flip-board">Flip Board</button>
+                                <button id="attempt-takeback">Attempt Takeback</button>
+                                <button id="place-button">Place</button>
+                            </div>
+                            <div class="dice-controls">
+                                <button id="roll-2d6">Roll 2D6</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                                <div class="economy-sidebar" style="display: flex; flex-direction: column; gap: 15px; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 2px solid #ddd; min-width: 160px; height: fit-content; margin-left: 40px;">
+                    <div id="rage-display" style="font-weight: bold; color: #ff4444; font-size: 18px; text-align: center; border-bottom: 2px solid #ddd; padding-bottom: 15px;">
+                        🔥 RAGE 🔥<br>
+                        <span style="color:#333; font-size: 16px;">White: <span id="white-rage">0</span></span><br>
+                        <span style="color:#333; font-size: 16px;">Black: <span id="black-rage">0</span></span>
+                    </div>
+
+                    <div id="slot-machine" style="text-align: center; border: 2px solid #ddd; padding: 10px; border-radius: 8px; background: #fff;">
+                        <div style="font-weight: bold; color: #E91E63; margin-bottom: 5px;">🎰 PAWN'S GAMBLE</div>
+                        <div id="slot-display" style="font-size: 20px; letter-spacing: 2px; margin: 10px 0; color: #333; transition: color 0.3s;">[ ❓ | ❓ | ❓ ]</div>
+                        <div id="slot-spins-left" style="font-size: 13px; color: #666; margin-bottom: 8px; font-weight: bold;">Spins: 3</div>
+                        <button id="slot-spin-btn" style="background: #E91E63; color: white; border: none; border-radius: 5px; padding: 10px; font-weight: bold; cursor: pointer; width: 100%;">Spin (1 Rage)</button>
+                    </div>
+
+                    <button id="sell-button" style="background: #FF9800; color: white; border: none; border-radius: 5px; padding: 12px; font-weight: bold; cursor: pointer;">Sell Piece</button>
+                    <button id="shop-button" style="background: #2196F3; color: white; border: none; border-radius: 5px; padding: 12px; font-weight: bold; cursor: pointer;">Open Shop</button>
+                    <button id="arcade-button" style="background: #9C27B0; color: white; border: none; border-radius: 5px; padding: 12px; font-weight: bold; cursor: pointer;">Enter Casino</button>
+<div style="margin-top: 10px; text-align: center;">
+    <button id="export-button" style="background: #607D8B; color: white; border: none; border-radius: 5px; padding: 12px; font-weight: bold; cursor: pointer;">Export Board State</button>
+    <br>
+    <textarea id="export-text" style="width: 80%; height: 150px; margin-top: 10px; display: none; background: #333; color: white; padding: 10px; border-radius: 5px;" readonly></textarea>
+</div>                </div>
+
+    <!-- Pawn Promotion Dialog -->
+    <div id="promotion-dialog" class="promotion-dialog">
+        <div class="promotion-content">
+            <h3>Choose promotion piece:</h3>
+            <div class="promotion-pieces">
+                <button class="promotion-piece" data-piece="queen">♛</button>
+                <button class="promotion-piece" data-piece="rook">♜</button>
+                <button class="promotion-piece" data-piece="bishop">♝</button>
+                <button class="promotion-piece" data-piece="knight">♞</button>
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="script.js"></script>
+</body>
+</html>
